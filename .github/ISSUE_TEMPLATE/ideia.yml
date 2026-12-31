@@ -1,0 +1,19 @@
+name: Ideia / Recurso
+description: Sugira algo novo · Suggest a feature
+labels: [ideia]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve? · What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solucao
+    attributes:
+      label: Como você imagina? · How do you picture it?
+  - type: input
+    id: app
+    attributes:
+      label: App ou pasta que deveria ir no backup? · App or folder the backup should include?
+      description: Se a ideia é levar algo novo, diga o nome e onde ele guarda os dados · If it's about saving something new, name it and where it stores its data
