@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/SrTermax/intacto/releases/latest"><img src="https://img.shields.io/github/v/release/SrTermax/intacto?label=download&color=c2491c&style=flat-square" alt="Download"></a>
+  <a href="https://github.com/SrTermax/intacto/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/SrTermax/intacto/ci.yml?branch=main&label=build&style=flat-square" alt="Build"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-3a9c88?style=flat-square" alt="Windows 10 and 11">
   <img src="https://img.shields.io/badge/made%20with-Rust-707c83?style=flat-square&logo=rust" alt="Made with Rust">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-707c83?style=flat-square" alt="GPL-3.0"></a>
