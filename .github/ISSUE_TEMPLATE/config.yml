@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Baixar a última versão · Download the latest release
+    url: https://github.com/SrTermax/intacto/releases/latest
+    about: Confira se o problema ainda acontece na versão mais nova · Check whether it still happens on the newest version

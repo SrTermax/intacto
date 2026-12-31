@@ -1,0 +1,55 @@
+name: Bug / Problema
+description: Algo não funcionou como deveria · Something didn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nunca cole sua senha, o código de recuperação ou arquivos do backup aqui.
+        Never paste your password, recovery code or backup files here.
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu? · What happened?
+      description: E o que você esperava que acontecesse · And what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir · Steps to reproduce
+      placeholder: |
+        1. Abri "Salvar este PC"
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do Intacto · Intacto version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows
+      placeholder: "Windows 11 24H2 / Windows 10 22H2"
+    validations:
+      required: true
+  - type: dropdown
+    id: etapa
+    attributes:
+      label: Em que etapa? · Which step?
+      options:
+        - Salvar este PC · Save this PC
+        - Criar o pendrive · Create the USB drive
+        - Troca pelo pendrive · Swap from the USB drive
+        - Trazer de volta · Bring back
+        - Outra · Other
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Prints ou mensagens de erro · Screenshots or error messages
