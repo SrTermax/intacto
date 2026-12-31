@@ -1,0 +1,322 @@
+// Pecas da tela. Cores tiradas da oxidacao: aco (fica), ferrugem (vai), patina (salvo).
+export global C {
+    out property <color> ground: #1b1f22;
+    out property <color> panel: #252a2e;
+    out property <color> raised: #30373c;
+    out property <color> line: #4a545a;
+    out property <color> ink: #f4efe9;
+    out property <color> soft: #b4bcc0;
+    out property <color> rust: #c2491c;
+    out property <color> rust-text: #f59a6f;
+    out property <color> patina: #3a9c88;
+    out property <color> patina-text: #86d4c3;
+    out property <color> alert: #3a2d14;
+    out property <color> alert-text: #f3cd82;
+    out property <string> head: "Bahnschrift";
+    in-out property <bool> narrow;
+    in-out property <bool> low;
+}
+
+export struct Row { id: string, name: string, note: string, size: string, checked: bool, partial: bool, header: bool, open: bool, folds: bool, folded: bool }
+// state: 0 fica, 1 vai, 2 salvo, 3 conferido. part: quanto deste passo ja foi feito no bloco.
+export struct Block { w: float, state: int, part: float }
+export struct Notice { title: string, body: string, kind: int }
+export struct Place { title: string, detail: string, tag: string, used: float, need: float, enabled: bool, warn: bool }
+
+export component Title inherits Text {
+    font-family: C.head; font-weight: 700; color: C.ink; wrap: word-wrap;
+    font-size: C.narrow ? 25px : 31px;
+}
+export component Body inherits Text { font-size: 15px; color: C.soft; wrap: word-wrap; }
+
+// Area clicavel com teclado e leitor de tela, base de tudo que se aperta.
+component Press inherits Rectangle {
+    in property <bool> enabled: true;
+    out property <bool> hot: t.has-hover;
+    out property <bool> down: t.pressed;
+    out property <bool> focused: fs.has-focus;
+    callback act;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.act(); } }
+    fs := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => { if (e.text == " " || e.text == "\n") { root.act(); return accept; } reject }
+    }
+    t := TouchArea { enabled: root.enabled; mouse-cursor: root.enabled ? pointer : default; clicked => { root.act(); } }
+    @children
+}
+
+export component Btn inherits Press {
+    in property <string> text;
+    in property <bool> primary;
+    height: 44px;
+    min-width: l.preferred-width + 40px;
+    horizontal-stretch: 0;
+    border-radius: 4px;
+    background: root.primary ? (!root.enabled ? C.raised : root.down ? #8a3110 : root.hot ? #a93d15 : C.rust) : root.down ? C.ground : root.hot ? C.raised : transparent;
+    border-width: root.focused ? 2px : root.primary ? 0px : 1px;
+    border-color: root.focused ? C.ink : C.line;
+    accessible-role: button;
+    accessible-label: root.text;
+    animate background { duration: 90ms; }
+    l := Text { text: root.text; font-size: 16px; font-weight: 600; color: root.enabled ? C.ink : #7d888e; }
+}
+
+export component Tick inherits Rectangle {
+    in property <bool> on;
+    in property <bool> partial;
+    width: 22px; height: 22px; border-radius: 3px;
+    background: root.on ? C.rust : C.ground;
+    border-width: root.on ? 0px : 2px; border-color: #7f8b92;
+    if root.partial && !root.on: Rectangle { width: 10px; height: 3px; background: C.rust-text; }
+    if root.on: Path { width: 12px; height: 9px; stroke: C.ink; stroke-width: 2.5px; commands: "M 0 4 L 4 8 L 12 0"; }
+}
+
+export component ItemRow inherits Rectangle {
+    in property <Row> it;
+    callback toggled;
+    callback fold;
+    height: it.header ? 52px : it.note == "" ? 44px : 62px;
+    p := Press {
+        background: it.header ? transparent : self.hot ? C.raised : C.panel;
+        border-width: self.focused ? 2px : 0px; border-color: C.rust-text;
+        accessible-role: checkbox;
+        accessible-label: it.name;
+        accessible-checked: it.checked;
+        act => { root.toggled(); }
+        HorizontalLayout {
+            padding-left: C.narrow ? 10px : 14px; padding-right: it.folds ? 132px : 20px; spacing: 14px;
+            VerticalLayout { alignment: center; Tick { on: it.checked; partial: it.partial; } }
+            VerticalLayout {
+                alignment: center; horizontal-stretch: 1; spacing: 2px;
+                Text {
+                    text: it.name; color: C.ink; overflow: elide;
+                    font-family: it.header ? C.head : "Segoe UI"; font-size: it.header ? 18px : 15px; font-weight: it.header ? 700 : 400;
+                }
+                if it.note != "": Text { text: it.note; font-size: 13px; color: C.soft; overflow: elide; }
+            }
+            if it.open: VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    background: C.alert; border-radius: 3px; height: 24px;
+                    HorizontalLayout { padding-left: 8px; padding-right: 8px; Text { text: C.narrow ? @tr("aberto") : @tr("aberto agora"); font-size: 13px; color: C.alert-text; vertical-alignment: center; } }
+                }
+            }
+            Text { text: it.size; font-size: 15px; color: C.soft; vertical-alignment: center; horizontal-alignment: right; min-width: 66px; }
+        }
+    }
+    if it.folds: Press {
+        x: parent.width - self.width - 14px; width: 104px; height: 34px; border-radius: 4px;
+        background: self.hot ? C.raised : transparent;
+        border-width: self.focused ? 2px : 1px; border-color: self.focused ? C.ink : C.line;
+        accessible-role: button;
+        accessible-label: it.folded ? @tr("Mostrar {}", it.name) : @tr("Esconder {}", it.name);
+        act => { root.fold(); }
+        Text { text: it.folded ? @tr("Mostrar") : @tr("Esconder"); font-size: 14px; color: C.ink; }
+    }
+}
+
+export component Check inherits Rectangle {
+    in property <string> text;
+    in-out property <bool> on;
+    height: 34px;
+    accessible-role: checkbox; accessible-label: root.text; accessible-checked: root.on;
+    accessible-action-default => { root.on = !root.on; }
+    f := FocusScope { key-pressed(e) => { if (e.text == " ") { root.on = !root.on; return accept; } reject } }
+    TouchArea { mouse-cursor: pointer; clicked => { root.on = !root.on; } }
+    HorizontalLayout {
+        alignment: start; spacing: 12px;
+        VerticalLayout { alignment: center; Tick { on: root.on; } }
+        Text { text: root.text; font-size: 15px; font-weight: f.has-focus ? 700 : 400; color: C.ink; vertical-alignment: center; }
+    }
+}
+
+export component Choice inherits Press {
+    in property <string> title;
+    in property <string> body;
+    in property <image> skin;
+    background: root.down ? C.ground : root.hot ? C.raised : C.panel;
+    border-radius: 4px; clip: true;
+    border-width: root.focused ? 2px : 0px; border-color: C.ink;
+    min-height: 108px; vertical-stretch: 0;
+    accessible-role: button;
+    accessible-label: root.title;
+    animate background { duration: 90ms; }
+    // Uma lasca da textura na borda: ferrugem para salvar, patina para trazer de volta.
+    Image { x: 0; y: 0; width: root.hot || root.focused ? 16px : 10px; height: parent.height; source: root.skin; image-fit: cover; animate width { duration: 120ms; easing: ease-out; } }
+    VerticalLayout {
+        padding: 20px; padding-left: 36px; alignment: center; spacing: 6px;
+        Text { text: root.title; font-family: C.head; font-size: 22px; font-weight: 700; color: C.ink; }
+        Body { text: root.body; }
+    }
+}
+
+export component PlaceRow inherits Press {
+    in property <Place> it;
+    in property <bool> selected;
+    height: it.used >= 0 ? 88px : 68px;
+    background: root.selected ? C.raised : root.hot ? C.raised : C.panel;
+    border-radius: 4px;
+    border-width: root.selected || root.focused ? 2px : 0px;
+    border-color: root.focused ? C.ink : C.rust-text;
+    enabled: it.enabled;
+    accessible-role: radio-button;
+    accessible-label: it.title;
+    accessible-checked: root.selected;
+    HorizontalLayout {
+        padding-left: 18px; padding-right: 18px; spacing: 16px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 22px; height: 22px; border-radius: 11px; border-width: 2px;
+                border-color: root.selected ? C.rust-text : it.enabled ? #7f8b92 : C.line;
+                if root.selected: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: C.rust-text; }
+            }
+        }
+        VerticalLayout {
+            alignment: center; spacing: 5px; horizontal-stretch: 1;
+            HorizontalLayout {
+                spacing: 10px;
+                Text { text: it.title; font-size: 16px; font-weight: 600; color: it.enabled ? C.ink : C.soft; overflow: elide; horizontal-stretch: 1; }
+                Text { text: it.tag; font-size: 14px; color: C.soft; horizontal-stretch: 0; }
+            }
+            if it.used >= 0: gauge := Rectangle {
+                height: 8px; background: C.ground; border-radius: 2px; clip: true;
+                Rectangle { x: 0; width: parent.width * it.used; background: #7f8b92; }
+                if it.enabled: Rectangle { x: parent.width * it.used; width: max(3px, parent.width * it.need); background: C.rust; }
+            }
+            Text { text: it.detail; font-size: 14px; color: it.warn ? C.alert-text : C.soft; overflow: elide; }
+        }
+    }
+}
+
+export component Card inherits Rectangle {
+    in property <Notice> n;
+    background: n.kind == 1 ? C.alert : C.panel;
+    border-radius: 4px;
+    VerticalLayout {
+        padding: 16px; padding-left: 18px; padding-right: 18px; spacing: 5px;
+        Text { text: n.title; font-size: 16px; font-weight: 600; color: n.kind == 1 ? C.alert-text : n.kind == 2 ? C.patina-text : C.ink; wrap: word-wrap; }
+        if n.body != "": Text { text: n.body; font-size: 14px; color: n.kind == 1 ? #e6d6b4 : C.soft; wrap: word-wrap; }
+    }
+}
+
+export component Field inherits VerticalLayout {
+    in property <string> label;
+    in-out property <string> value <=> e.text;
+    in-out property <bool> show;
+    callback accepted;
+    spacing: 6px;
+    horizontal-stretch: 1; preferred-width: 200px;
+    vertical-stretch: 0; alignment: start;
+    Text { text: root.label; font-size: 14px; font-weight: 600; color: C.ink; overflow: elide; }
+    Rectangle {
+        height: 44px; border-radius: 4px; background: #14181a;
+        border-width: e.has-focus ? 2px : 1px; border-color: e.has-focus ? C.rust-text : C.line;
+        e := TextInput {
+            x: 14px; width: parent.width - 108px; height: parent.height;
+            vertical-alignment: center; font-size: 16px; color: C.ink; single-line: true;
+            selection-background-color: C.rust; selection-foreground-color: C.ink;
+            input-type: root.show ? InputType.text : InputType.password;
+            accessible-role: text-input; accessible-label: root.label;
+            accepted => { root.accepted(); }
+        }
+        Press {
+            x: parent.width - self.width - 6px; width: 80px; height: 32px; border-radius: 3px;
+            background: self.hot ? C.raised : transparent;
+            border-width: self.focused ? 2px : 0px; border-color: C.ink;
+            accessible-role: button;
+            accessible-label: root.show ? @tr("Esconder senha") : @tr("Mostrar senha");
+            act => { root.show = !root.show; }
+            Text { text: root.show ? @tr("Esconder") : @tr("Mostrar"); font-size: 14px; color: C.soft; }
+        }
+    }
+}
+
+export component Steps inherits Rectangle {
+    in property <[string]> names;
+    in property <int> at;
+    height: 24px;
+    if C.narrow: Text {
+        x: 0; text: @tr("Etapa {} de {}: {}", root.at + 1, root.names.length, root.names[root.at]);
+        font-size: 14px; color: C.rust-text; font-weight: 600;
+    }
+    if !C.narrow: HorizontalLayout {
+        alignment: start; spacing: 10px;
+        for n[i] in root.names: HorizontalLayout {
+            spacing: 10px;
+            if i > 0: VerticalLayout { alignment: center; Rectangle { width: 28px; height: 2px; background: i <= root.at ? C.patina : C.line; } }
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 22px; height: 22px; border-radius: 3px;
+                    background: i < root.at ? C.patina : i == root.at ? C.rust : C.raised;
+                    if i < root.at: Path { width: 11px; height: 8px; stroke: C.ground; stroke-width: 2.5px; commands: "M 0 4 L 4 8 L 12 0"; }
+                    if i >= root.at: Text { text: i + 1; font-size: 13px; font-weight: 700; color: i == root.at ? C.ink : C.soft; }
+                }
+            }
+            Text { text: n; font-size: 14px; font-weight: i == root.at ? 600 : 400; color: i == root.at ? C.ink : C.soft; vertical-alignment: center; }
+        }
+    }
+}
+
+// A barra do disco: cada bloco e uma coisa da pessoa, no tamanho real.
+export component DiskBar inherits Rectangle {
+    in property <[Block]> blocks;
+    height: C.low ? 24px : 34px;
+    background: C.ground; border-radius: 3px; clip: true;
+    HorizontalLayout {
+        x: 0; y: 0; width: root.width; height: root.height;
+        for b in root.blocks: cell := Rectangle {
+            width: b.w * root.width;
+            clip: true;
+            if b.state == 0: Rectangle { background: C.raised; }
+            if b.state > 0: Image {
+                x: -cell.x; width: root.width; height: root.height; image-fit: cover;
+                source: @image-url("../assets/ferrugem.png");
+            }
+            // Salvo: patina ainda clara. Conferido: patina inteira. Avanca dentro do bloco.
+            if b.state >= 2 || b.part > 0: Rectangle {
+                x: 0; width: b.state >= 2 ? cell.width : cell.width * b.part; clip: true;
+                Image { x: -cell.x; width: root.width; height: root.height; image-fit: cover; opacity: b.state == 3 ? 1 : 0.6; source: @image-url("../assets/patina.png"); }
+            }
+            if b.state == 2 && b.part > 0: Rectangle {
+                x: 0; width: cell.width * b.part; clip: true;
+                Image { x: -cell.x; width: root.width; height: root.height; image-fit: cover; source: @image-url("../assets/patina.png"); }
+            }
+            Rectangle { x: parent.width - 2px; width: 2px; background: C.panel; }
+        }
+    }
+}
+
+// Bandeiras do seletor de idioma, desenhadas aqui (sem arquivo de imagem): Brasil e Estados Unidos.
+component Flag inherits Rectangle {
+    in property <bool> br;
+    width: 30px; height: 21px; border-radius: 3px; clip: true;
+    background: br ? #009c3b : #ffffff;
+    if br: Path { x: 0; y: 0; width: 30px; height: 21px; viewbox-width: 30; viewbox-height: 21; fill: #ffdf00; commands: "M 15 2.5 L 27.5 10.5 L 15 18.5 L 2.5 10.5 Z"; }
+    if br: Rectangle { x: 10.25px; y: 5.75px; width: 9.5px; height: 9.5px; border-radius: 4.75px; background: #002776; }
+    if !br: Rectangle { x: 0; y: 0; width: 30px; height: 21px; for i in 7: Rectangle { x: 0; y: i * 21px * 2 / 13; width: 30px; height: 21px / 13; background: #b22234; } }
+    if !br: Rectangle { x: 0; y: 0; width: 13px; height: 21px * 7 / 13; background: #3c3b6e; }
+}
+
+// Escolha do idioma: clicar na bandeira troca a tela na hora.
+export component Languages inherits HorizontalLayout {
+    in property <bool> english;
+    callback pick(bool);
+    spacing: 6px;
+    for lang in [{ en: false, label: "PT" }, { en: true, label: "EN" }]: Rectangle {
+        property <bool> on: lang.en == root.english;
+        width: 76px; height: 38px; border-radius: 4px;
+        background: on ? C.raised : ta.has-hover ? C.panel : C.ground;
+        border-width: 1px; border-color: on ? C.rust : C.line;
+        accessible-role: button; accessible-label: lang.en ? "English" : "Português";
+        accessible-action-default => { root.pick(lang.en); }
+        HorizontalLayout {
+            padding-left: 10px; spacing: 8px; alignment: start;
+            VerticalLayout { alignment: center; Flag { br: !lang.en; opacity: on ? 1 : 0.55; } }
+            Text { text: lang.label; vertical-alignment: center; font-size: 14px; font-weight: 600; color: on ? C.ink : C.soft; }
+        }
+        ta := TouchArea { mouse-cursor: pointer; clicked => { root.pick(lang.en); } }
+    }
+}

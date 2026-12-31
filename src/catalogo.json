@@ -1,0 +1,59 @@
+{
+  "junk": ["Cache", "Cache_Data", "Code Cache", "GPUCache", "DawnCache", "DawnGraphiteCache", "DawnWebGPUCache", "ShaderCache", "GrShaderCache", "GraphiteDawnCache", "GPUPersistentCache", "CacheStorage", "ScriptCache", "Crashpad", "CrashDumps", "CachedData", "CachedExtensionVSIXs", "component_crx_cache", "extensions_crx_cache", "BrowserMetrics", "optimization_guide_model_store", "CertificateRevocation", "Webstore Downloads", "shader-cache", "startupCache", "cache2", "Background Tasks Profiles", "logs"],
+  "apps": [
+    {"id": "helium", "name": "Helium", "cat": "Navegadores", "winget": "ImputNet.Helium", "url": "https://helium.computer/", "process": ["helium"], "chromium": true, "sources": [["LOCALAPPDATA", "imput/Helium/User Data"]]},
+    {"id": "chrome", "name": "Google Chrome", "cat": "Navegadores", "winget": "Google.Chrome", "url": "https://www.google.com/chrome/", "process": ["chrome"], "chromium": true, "sources": [["LOCALAPPDATA", "Google/Chrome/User Data"]]},
+    {"id": "edge", "name": "Microsoft Edge", "cat": "Navegadores", "url": "https://www.microsoft.com/edge", "process": ["msedge"], "chromium": true, "sources": [["LOCALAPPDATA", "Microsoft/Edge/User Data"]]},
+    {"id": "brave", "name": "Brave", "cat": "Navegadores", "winget": "Brave.Brave", "url": "https://brave.com/download/", "process": ["brave"], "chromium": true, "sources": [["LOCALAPPDATA", "BraveSoftware/Brave-Browser/User Data"]]},
+    {"id": "vivaldi", "name": "Vivaldi", "cat": "Navegadores", "winget": "Vivaldi.Vivaldi", "url": "https://vivaldi.com/download/", "process": ["vivaldi"], "chromium": true, "sources": [["LOCALAPPDATA", "Vivaldi/User Data"]]},
+    {"id": "opera", "name": "Opera", "cat": "Navegadores", "winget": "Opera.Opera", "url": "https://www.opera.com/download", "process": ["opera"], "chromium": true, "sources": [["APPDATA", "Opera Software/Opera Stable"]]},
+    {"id": "operagx", "name": "Opera GX", "cat": "Navegadores", "winget": "Opera.OperaGX", "url": "https://www.opera.com/gx", "process": ["opera"], "chromium": true, "sources": [["APPDATA", "Opera Software/Opera GX Stable"]]},
+    {"id": "zen", "name": "Zen Browser", "cat": "Navegadores", "winget": "Zen-Team.Zen-Browser", "url": "https://zen-browser.app/download/", "process": ["zen"], "creds": ["Zen Encrypted Storage"], "sources": [["APPDATA", "zen"]]},
+    {"id": "firefox", "name": "Firefox", "cat": "Navegadores", "winget": "Mozilla.Firefox", "url": "https://www.mozilla.org/firefox/", "process": ["firefox"], "creds": ["Firefox Encrypted Storage"], "sources": [["APPDATA", "Mozilla/Firefox"]]},
+
+    {"id": "raycast", "name": "Raycast", "cat": "Aplicativos", "url": "https://www.raycast.com/windows", "process": ["raycast", "raycast.systemservice", "raycast.uiaccess", "raycast.tracerecorder"], "creds": ["Raycast-Production/"], "exclude": ["creds", "updates", "caches", "node", "index"], "sources": [["LOCALAPPDATA", "Raycast"], ["LOCALAPPDATA", "Packages/Raycast.Raycast_qypenmj9wpt2a/LocalState"]]},
+    {"id": "discord", "name": "Discord", "cat": "Aplicativos", "winget": "Discord.Discord", "url": "https://discord.com/download", "process": ["discord"], "sources": [["APPDATA", "discord"]]},
+    {"id": "vencord", "name": "Vencord", "cat": "Aplicativos", "url": "https://vencord.dev/download/", "process": ["discord"], "sources": [["APPDATA", "Vencord"]]},
+    {"id": "spotify", "name": "Spotify", "cat": "Aplicativos", "winget": "Spotify.Spotify", "url": "https://www.spotify.com/download/windows/", "process": ["spotify"], "note": "Leva as preferências. O login pode precisar ser feito de novo.", "sources": [["APPDATA", "Spotify/Users"], ["APPDATA", "Spotify/prefs"], ["APPDATA", "spicetify"]]},
+    {"id": "telegram", "name": "Telegram", "cat": "Aplicativos", "winget": "Telegram.TelegramDesktop", "url": "https://desktop.telegram.org/", "process": ["telegram"], "exclude": ["user_data", "emoji"], "sources": [["APPDATA", "Telegram Desktop/tdata"]]},
+    {"id": "figma", "name": "Figma", "cat": "Aplicativos", "winget": "Figma.Figma", "url": "https://www.figma.com/downloads/", "process": ["figma", "figma_agent"], "sources": [["APPDATA", "Figma"]]},
+    {"id": "obsidian", "name": "Obsidian", "cat": "Aplicativos", "winget": "Obsidian.Obsidian", "url": "https://obsidian.md/download", "process": ["obsidian"], "note": "Os cofres de anotações ficam nas suas pastas: confira se estão marcadas.", "sources": [["APPDATA", "obsidian"]]},
+    {"id": "obs", "name": "OBS Studio", "cat": "Aplicativos", "winget": "OBSProject.OBSStudio", "url": "https://obsproject.com/download", "process": ["obs64"], "sources": [["APPDATA", "obs-studio"]]},
+    {"id": "medal", "name": "Medal", "cat": "Aplicativos", "url": "https://medal.tv/", "process": ["medal"], "sources": [["APPDATA", "Medal"]]},
+    {"id": "fxsound", "name": "FxSound", "cat": "Aplicativos", "winget": "FxSound.FxSound", "url": "https://www.fxsound.com/", "process": ["fxsound"], "sources": [["APPDATA", "FxSound"]]},
+    {"id": "flameshot", "name": "Flameshot", "cat": "Aplicativos", "winget": "Flameshot.Flameshot", "url": "https://flameshot.org/", "process": ["flameshot"], "sources": [["APPDATA", "flameshot"]]},
+
+    {"id": "vscode", "name": "VS Code", "cat": "Programação", "winget": "Microsoft.VisualStudioCode", "url": "https://code.visualstudio.com/", "process": ["code"], "creds": ["vscode"], "sources": [["APPDATA", "Code"], ["HOME", ".vscode"]]},
+    {"id": "cursor", "name": "Cursor", "cat": "Programação", "winget": "Anysphere.Cursor", "url": "https://cursor.com/", "process": ["cursor"], "sources": [["APPDATA", "Cursor"], ["HOME", ".cursor"]]},
+    {"id": "antigravity", "name": "Antigravity", "cat": "Programação", "url": "https://antigravity.google/", "process": ["antigravity", "antigravity ide"], "creds": ["gemini:antigravity"], "sources": [["APPDATA", "Antigravity IDE"], ["HOME", ".antigravity-ide"]]},
+    {"id": "postman", "name": "Postman", "cat": "Programação", "winget": "Postman.Postman", "url": "https://www.postman.com/downloads/", "process": ["postman"], "sources": [["APPDATA", "Postman"]]},
+    {"id": "dbeaver", "name": "DBeaver", "cat": "Programação", "winget": "DBeaver.DBeaver.Community", "url": "https://dbeaver.io/download/", "process": ["dbeaver"], "sources": [["APPDATA", "DBeaverData"]]},
+    {"id": "compass", "name": "MongoDB Compass", "cat": "Programação", "winget": "MongoDB.Compass.Full", "url": "https://www.mongodb.com/products/tools/compass", "process": ["mongodbcompass"], "sources": [["APPDATA", "MongoDB Compass"]]},
+    {"id": "git", "name": "Git e GitHub", "cat": "Programação", "winget": "Git.Git", "url": "https://git-scm.com/", "creds": ["git:", "gh:"], "sources": [["HOME", ".gitconfig"], ["APPDATA", "GitHub CLI"]]},
+    {"id": "ssh", "name": "Chaves SSH", "cat": "Programação", "sources": [["HOME", ".ssh"]]},
+    {"id": "npmrc", "name": "Configuração do npm", "cat": "Programação", "sources": [["HOME", ".npmrc"]]},
+    {"id": "cargo", "name": "Configuração do Cargo", "cat": "Programação", "sources": [["HOME", ".cargo/config.toml"], ["HOME", ".cargo/credentials.toml"]]},
+    {"id": "claude", "name": "Claude Code", "cat": "Programação", "winget": "Anthropic.ClaudeCode", "url": "https://claude.com/claude-code", "process": ["claude"], "exclude": ["paste-cache", "telemetry", "shell-snapshots"], "sources": [["HOME", ".claude"], ["HOME", ".claude.json"]]},
+    {"id": "codex", "name": "Codex", "cat": "Programação", "process": ["codex"], "sources": [["HOME", ".codex"]]},
+    {"id": "gemini", "name": "Gemini CLI", "cat": "Programação", "sources": [["HOME", ".gemini"]]},
+    {"id": "terminal", "name": "Windows Terminal", "cat": "Programação", "winget": "Microsoft.WindowsTerminal", "url": "https://aka.ms/terminal", "process": ["windowsterminal"], "sources": [["LOCALAPPDATA", "Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState"]]},
+
+    {"id": "steam", "name": "Steam (configuração)", "cat": "Jogos", "winget": "Valve.Steam", "url": "https://store.steampowered.com/about/", "process": ["steam"], "note": "Lista de bibliotecas e saves locais. O login da Steam precisa ser feito de novo.", "sources": [["PROGRAMFILES86", "Steam/userdata"], ["PROGRAMFILES86", "Steam/config"]]},
+    {"id": "epic", "name": "Epic Games (lista de jogos)", "cat": "Jogos", "winget": "EpicGames.EpicGamesLauncher", "url": "https://store.epicgames.com/download", "process": ["epicgameslauncher"], "sources": [["PROGRAMDATA", "Epic/EpicGamesLauncher/Data/Manifests"], ["PROGRAMDATA", "Epic/UnrealEngineLauncher"]]},
+    {"id": "savedgames", "name": "Saves de jogos", "cat": "Jogos", "merge": true, "unreal_saves": true,
+     "note": "Saves que ficam só neste PC, sem nuvem. Os jogos feitos na Unreal Engine são encontrados sozinhos.",
+     "exclude": ["Microsoft", "Sun", "Temp", "Unity", "Intel", "AMD", "NVIDIA", "Adobe", "Mozilla", "Google"],
+     "sources": [["HOME", "Saved Games"], ["HOME", "AppData/LocalLow"], ["LOCALAPPDATA", "Rockstar Games"], ["APPDATA", ".minecraft/saves"]]}
+  ],
+  "personal": [
+    ["desktop", "Área de Trabalho", "DESKTOP"], ["documents", "Documentos", "DOCUMENTS"], ["pictures", "Imagens", "PICTURES"],
+    ["videos", "Vídeos", "VIDEOS"], ["music", "Músicas", "MUSIC"], ["downloads", "Downloads", "DOWNLOADS"]
+  ],
+  "ignore": {
+    "HOME": ["AppData", "Contacts", "Favorites", "Links", "Searches", "Saved Games", "OneDrive", "3D Objects", "MicrosoftEdgeBackups", "IntelGraphicsProfiles", ".cargo", ".rustup", ".nuget", ".gradle", ".cache", ".npm", ".dotnet", ".templateengine", ".bun", ".m2", "go"],
+    "SYSTEMDRIVE": ["Windows", "Windows.old", "Program Files", "Program Files (x86)", "ProgramData", "Users", "PerfLogs", "Recovery", "System Volume Information", "$Recycle.Bin", "$WinREAgent", "$Windows.~BT", "$Windows.~WS", "$SysReset", "Config.Msi", "Documents and Settings", "Arquivos de Programas", "OneDriveTemp", "AMD", "NVIDIA", "Intel", "inetpub", "msys64"],
+    "APPDATA": ["Microsoft", "npm", "npm-cache", "NuGet", "Visual Studio Setup", "Spotify"],
+    "LOCALAPPDATA": ["Microsoft", "Packages", "Temp", "Programs", "Package Cache", "CrashDumps", "D3DSCache", "npm-cache", "pip", "go-build", "Google", "imput", "BraveSoftware", "Vivaldi", "Mozilla", "zen", "Discord", "Spotify", "SquirrelTemp", "ConnectedDevicesPlatform", "Comms", "PeerDistRepub", "PlaceholderTileLogoFolder", "Publishers", "ElevatedDiagnostics", "PackageManagement", "AMD", "AMD_Common", "NVIDIA", "NVIDIA Corporation", "CEF", "Steam", "fontconfig", "VirtualStore", "History", "Temporary Internet Files", "Application Data", "CrashReportClient", "Sentry", "AMDSoftwareInstaller", "AMDInstallManager", ".Raycast.backups"]
+  },
+  "credential_ignore": ["Intacto-antes/", "MicrosoftAccount", "SSO_", "MCL|", "Xbl", "Xal", "virtualapp/", "TERMSRV/", "WindowsLive", "OneDrive", "eos-sdk"]
+}

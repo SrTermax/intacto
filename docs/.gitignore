@@ -1,0 +1,14 @@
+# Só vai para o repositório público o que o README mostra.
+# Todo o resto (fonte do vídeo, capturas, áudio, fontes da Microsoft,
+# geradores das imagens, caches) fica só neste PC.
+*
+!.gitignore
+!readme/
+readme/*
+!readme/banner-pt.png
+!readme/banner-en.png
+!readme/passos-pt.png
+!readme/passos-en.png
+!readme/video-pt.jpg
+!readme/video-en.jpg
+!readme/intacto.mp4

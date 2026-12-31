@@ -1,0 +1,13 @@
+/target
+/dist
+/release
+/boot
+*.iso
+/vm
+
+# Baixado por tools/wimlib.ps1 (versao oficial, hash conferido)
+/ferramentas/
+
+codigo-backup*.txt
+*.senha.txt
+testing.txt

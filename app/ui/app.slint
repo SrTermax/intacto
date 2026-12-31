@@ -1,0 +1,361 @@
+import { ListView, ScrollView } from "std-widgets.slint";
+import { C, Row, Block, Notice, Place, Title, Body, Btn, Check, ItemRow, Choice, PlaceRow, Card, Field, Steps, DiskBar, Languages } from "pecas.slint";
+
+component Notices inherits ScrollView {
+    in property <[Notice]> list;
+    vertical-stretch: 1; horizontal-scrollbar-policy: always-off;
+    VerticalLayout { alignment: start; spacing: 10px; padding-right: 14px; for n in root.list: Card { n: n; } }
+}
+
+export component App inherits Window {
+    title: "Intacto";
+    icon: @image-url("../assets/intacto.png");
+    preferred-width: 1040px; preferred-height: 740px;
+    min-width: 480px; min-height: 480px;
+    background: C.ground;
+    default-font-family: "Segoe UI";
+
+    // inicio | escolher | conferir | destino | trabalho | pronto | abrir | voltar | erro
+    in-out property <string> page: "inicio";
+    in property <bool> restoring;
+    in property <bool> scanning;
+    in property <[Row]> rows;
+    in property <[Block]> blocks;
+    in property <[Notice]> notices;
+    in property <[Place]> places;
+    in property <int> place: -1;
+    in property <string> bar-left;
+    in property <string> bar-right;
+    in property <bool> can-go: true;
+    in-out property <string> pw;
+    in-out property <string> pw2;
+    in property <string> error;
+    in property <string> work-title;
+    in property <string> work-item;
+    in property <string> work-left;
+    in property <float> work-part;
+    in property <string> code;
+    in property <string> code-two-lines;
+    in property <string> done-title;
+    in property <string> done-body;
+    in-out property <bool> noted;
+    // Idioma da tela: o botão mostra o outro idioma, escrito nele mesmo.
+    in property <bool> english;
+    callback set-language(bool);
+    // Resposta ao "Adicionar pasta", no topo da lista; list-top muda para rolar a lista ate o topo.
+    in-out property <string> list-note;
+    in property <bool> list-note-ok;
+    in property <int> list-top;
+    property <bool> copied;
+
+    // Ligado pelo pendrive: a tela troca o Windows em vez de salvar.
+    in property <bool> boot;
+    in property <bool> can-undo;
+    in property <bool> can-release;
+    in property <bool> releasing;
+    in property <bool> broken;
+    in property <bool> can-cancel: true;
+    // Criando o pendrive: textos da lista vem prontos.
+    in property <bool> making;
+    in property <string> list-title;
+    in property <string> list-body;
+    in property <string> list-none;
+    in property <string> list-none-body;
+    callback start-make;
+    callback start-swap;
+    callback start-undo;
+    callback start-release;
+    callback start-backup;
+    callback start-restore;
+    callback toggle(int);
+    callback fold(int);
+    callback add-folder;
+    callback choose-place(int);
+    callback pick-folder;
+    callback next;
+    callback back;
+    callback refresh;
+    callback cancel;
+    callback open-folder;
+    callback open-links;
+    callback quit;
+
+    property <bool> narrow: self.width < 760px;
+    property <bool> low: self.height < 640px;
+    property <length> pad: narrow ? 18px : 36px;
+    property <bool> show-pw;
+    property <bool> pw-ok: root.pw.character-count >= 8 && root.pw == root.pw2;
+    property <int> step: root.boot
+        ? (root.page == "t-iso" ? 0 : root.page == "t-disco" ? 1 : root.page == "t-jogos" ? 2 : root.page == "t-revisar" ? 3 : root.page == "trabalho" ? 4 : 5)
+        : root.making
+        ? (root.page == "p-iso" ? 0 : root.page == "p-disco" ? 1 : root.page == "p-revisar" ? 2 : root.page == "trabalho" ? 3 : 4)
+        : root.restoring
+        ? (root.page == "abrir" ? 0 : root.page == "voltar" ? 1 : root.page == "trabalho" ? 2 : 3)
+        : (root.page == "escolher" ? 0 : root.page == "conferir" ? 1 : root.page == "destino" ? 2 : root.page == "trabalho" ? 3 : 4);
+    changed narrow => { C.narrow = root.narrow; }
+    changed low => { C.low = root.low; }
+    changed page => { root.show-pw = false; root.copied = false; root.list-note = ""; }
+    init => { C.narrow = root.narrow; C.low = root.low; }
+
+    // Pendrive conectado ou app fechado aparece na tela sozinho.
+    Timer { interval: 2s; running: root.page == "destino" || root.page == "abrir" || root.page == "conferir" || root.page == "t-iso" || root.page == "p-iso" || root.page == "p-disco"; triggered => { root.refresh(); } }
+
+    if root.page == "inicio": HorizontalLayout {
+        VerticalLayout {
+            horizontal-stretch: 1; padding: root.pad; alignment: center; spacing: root.low ? 10px : 16px;
+            Title { text: root.boot ? @tr("Troque o Windows e mantenha seus jogos no lugar") : @tr("Troque de Windows sem deixar nada para trás"); font-size: root.narrow || root.low ? 28px : 40px; }
+            Body { text: root.boot ? @tr("O Windows atual fica guardado no disco e pode voltar se algo der errado.") : @tr("Você escolhe o que levar. O Intacto guarda com senha, confere arquivo por arquivo e coloca de volta no lugar."); font-size: root.low ? 15px : 17px; }
+            Rectangle { height: root.low ? 2px : 12px; }
+            if root.boot: Choice {
+                title: @tr("Trocar o Windows"); skin: @image-url("../assets/ferrugem.png");
+                body: @tr("Escolha uma ISO do Windows 10 ou 11 que esteja no pendrive ou em outro disco.");
+                act => { root.start-swap(); }
+            }
+            if root.boot && root.can-undo: Choice {
+                title: root.broken ? @tr("Desfazer a troca interrompida") : @tr("Voltar ao Windows anterior"); skin: @image-url("../assets/patina.png");
+                body: root.broken ? @tr("A última troca parou no meio. Isto traz seu Windows de volta como estava.") : @tr("Desfaz a última troca, com programas e logins como estavam.");
+                act => { root.start-undo(); }
+            }
+            if root.boot: HorizontalLayout {
+                alignment: start; spacing: 12px;
+                Btn { text: @tr("Sair e reiniciar"); act => { root.quit(); } }
+                if root.can-release: Btn { text: root.narrow ? @tr("Liberar espaço") : @tr("Apagar o Windows anterior"); act => { root.start-release(); } }
+            }
+            if !root.boot: Choice {
+                title: @tr("Salvar este PC"); skin: @image-url("../assets/ferrugem.png");
+                body: @tr("Antes de formatar. Leva arquivos, histórico dos navegadores e logins dos apps.");
+                act => { root.start-backup(); }
+            }
+            if !root.boot: Choice {
+                title: @tr("Trazer tudo de volta"); skin: @image-url("../assets/patina.png");
+                body: @tr("No Windows novo, com o backup que você já fez.");
+                act => { root.start-restore(); }
+            }
+            if !root.boot: HorizontalLayout {
+                alignment: start; spacing: 12px;
+                Btn { text: @tr("Criar pendrive de boot"); act => { root.start-make(); } }
+            }
+        }
+        if root.width >= 860px: Image {
+            width: min(root.width * 0.36, 460px); source: @image-url("../assets/chapa.png");
+            image-fit: cover; vertical-alignment: top; horizontal-stretch: 0;
+        }
+    }
+
+    if root.page != "inicio": VerticalLayout {
+        VerticalLayout {
+            padding: root.pad; padding-top: root.low ? 16px : root.narrow ? 18px : 28px; padding-bottom: root.low ? 12px : 20px;
+            spacing: root.low ? 10px : 18px; vertical-stretch: 1;
+
+            if root.page != "erro" && !(root.boot && root.restoring): Steps {
+                names: root.boot ? [@tr("Windows"), @tr("Disco"), @tr("Jogos"), @tr("Revisar"), @tr("Trocar"), @tr("Pronto")] : root.making ? [@tr("Windows"), @tr("Pendrive"), @tr("Revisar"), @tr("Criar"), @tr("Pronto")] : root.restoring ? [@tr("Abrir"), @tr("Escolher"), @tr("Trazer"), @tr("Pronto")] : [@tr("Escolher"), @tr("Conferir"), @tr("Guardar"), @tr("Salvar"), @tr("Pronto")];
+                at: root.step;
+            }
+
+            if root.page == "escolher" || root.page == "voltar": VerticalLayout {
+                spacing: root.low ? 8px : 14px; vertical-stretch: 1;
+                HorizontalLayout {
+                    spacing: 16px;
+                    VerticalLayout {
+                        horizontal-stretch: 1; spacing: 4px; alignment: center;
+                        Title { text: root.scanning ? @tr("Procurando suas coisas") : root.restoring ? @tr("O que trazer de volta") : @tr("O que vai com você"); }
+                        if !root.low: Body { text: root.scanning ? @tr("Isso leva alguns segundos e não altera nada.") : root.restoring ? @tr("Instale os apps antes. O que já existir neste Windows não é apagado.") : @tr("Marque tudo que não pode perder. O que ficar desmarcado fica para trás."); }
+                    }
+                    if !root.scanning && !root.restoring: VerticalLayout { alignment: center; Btn { text: root.narrow ? @tr("Adicionar") : @tr("Adicionar pasta"); act => { root.add-folder(); } } }
+                    if root.restoring: VerticalLayout { alignment: center; Btn { text: root.narrow ? @tr("Links") : @tr("Links para reinstalar"); act => { root.open-links(); } } }
+                }
+                if root.list-note != "" && !root.scanning: Card { n: { title: root.list-note, body: "", kind: root.list-note-ok ? 2 : 1 }; }
+                if !root.scanning: ListView {
+                    vertical-stretch: 1;
+                    property <int> top: root.list-top;
+                    changed top => { self.content-y = 0; }
+                    for r[i] in root.rows: ItemRow { it: r; width: parent.visible-width; toggled => { root.toggle(i); } fold => { root.fold(i); } }
+                }
+                if root.scanning: Rectangle { vertical-stretch: 1; }
+            }
+
+            if root.page == "t-iso" || root.page == "t-disco": VerticalLayout {
+                spacing: root.low ? 8px : 14px; vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 4px;
+                    Title { text: root.page == "t-iso" ? @tr("Qual Windows instalar") : root.scanning ? @tr("Procurando seus discos") : @tr("Qual Windows vai sair"); }
+                    if !root.low: Body { text: root.page == "t-iso" ? @tr("Copie a ISO para o pendrive ou para qualquer disco. Ela aparece aqui sozinha.") : @tr("O novo entra no lugar dele, no mesmo disco, sem formatar."); }
+                }
+                ScrollView {
+                    vertical-stretch: 1; min-height: 90px; horizontal-scrollbar-policy: always-off;
+                    VerticalLayout {
+                        alignment: start; spacing: 8px; padding-right: 14px;
+                        for p[i] in root.places: PlaceRow { it: p; selected: root.place == i; act => { root.choose-place(i); } }
+                        if root.places.length == 0 && !root.scanning: Card { n: { title: root.page == "t-iso" ? @tr("Nenhuma ISO do Windows encontrada") : @tr("Nenhum Windows encontrado neste PC"), body: root.page == "t-iso" ? @tr("Ponha a ISO na raiz do disco ou dentro de uma pasta, por exemplo ISOs.") : @tr("Se o PC usa RAID ou Intel VMD, o disco só aparece com o driver dele."), kind: 0 }; }
+                    }
+                }
+            }
+
+            if root.page == "p-iso" || root.page == "p-disco": VerticalLayout {
+                spacing: root.low ? 8px : 14px; vertical-stretch: 1;
+                HorizontalLayout {
+                    spacing: 16px;
+                    VerticalLayout {
+                        horizontal-stretch: 1; spacing: 4px; alignment: center;
+                        Title { text: root.list-title; }
+                        if !root.low: Body { text: root.list-body; }
+                    }
+                    if root.page == "p-iso": VerticalLayout { alignment: center; Btn { text: root.narrow ? @tr("Abrir ISO") : @tr("Escolher arquivo"); act => { root.pick-folder(); } } }
+                }
+                ScrollView {
+                    vertical-stretch: 1; min-height: 90px; horizontal-scrollbar-policy: always-off;
+                    VerticalLayout {
+                        alignment: start; spacing: 8px; padding-right: 14px;
+                        for p[i] in root.places: PlaceRow { it: p; selected: root.place == i; act => { root.choose-place(i); } }
+                        if root.places.length == 0: Card { n: { title: root.list-none, body: root.list-none-body, kind: 0 }; }
+                    }
+                }
+            }
+
+            if root.page == "t-jogos": VerticalLayout {
+                spacing: root.low ? 8px : 14px; vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 4px;
+                    Title { text: root.scanning ? @tr("Procurando seus jogos") : @tr("O que continua instalado"); }
+                    if !root.low: Body { text: root.scanning ? @tr("Isso pode levar um minuto e não altera nada.") : root.rows.length == 0 ? @tr("Não achei jogos dentro das pastas do Windows. O que estiver em outras pastas ou discos já fica onde está.") : @tr("Os marcados ficam no lugar, sem baixar de novo. Jogos em outras pastas ou discos já ficam onde estão."); }
+                }
+                ListView {
+                    vertical-stretch: 1;
+                    for r[i] in root.rows: ItemRow { it: r; width: parent.visible-width; toggled => { root.toggle(i); } }
+                }
+            }
+
+            if root.page == "t-revisar" || root.page == "p-revisar": VerticalLayout {
+                spacing: 14px; vertical-stretch: 1;
+                Title { text: root.making ? @tr("Revise antes de apagar") : root.releasing ? @tr("Apagar o Windows anterior") : root.restoring ? @tr("Voltar ao Windows anterior") : @tr("Revise antes de trocar"); }
+                Notices { list: root.notices; }
+                Check { text: root.making ? @tr("Pode apagar este pendrive") : root.releasing ? @tr("Já conferi tudo e quero apagar para sempre") : root.restoring ? @tr("Quero voltar ao Windows anterior") : @tr("Li e quero trocar o Windows deste disco"); on <=> root.noted; }
+            }
+
+            if root.page == "conferir": VerticalLayout {
+                spacing: 14px; vertical-stretch: 1;
+                VerticalLayout {
+                    spacing: 4px;
+                    Title { text: @tr("Antes de continuar"); }
+                    Body { text: @tr("Resolva o que der: os avisos somem sozinhos. Você pode prosseguir mesmo assim."); }
+                }
+                Notices { list: root.notices; }
+            }
+
+            if root.page == "destino" || root.page == "abrir": VerticalLayout {
+                spacing: root.low ? 8px : 14px; vertical-stretch: 1;
+                HorizontalLayout {
+                    spacing: 16px;
+                    VerticalLayout {
+                        horizontal-stretch: 1; spacing: 4px; alignment: center;
+                        Title { text: root.restoring ? @tr("Qual backup abrir") : @tr("Onde guardar"); }
+                        if !root.low: Body { text: root.restoring ? @tr("Conecte o pendrive ou HD onde você salvou. Ele aparece aqui sozinho.") : @tr("No pendrive ou em qualquer disco que não vá ser formatado."); }
+                    }
+                    VerticalLayout { alignment: center; Btn { text: root.narrow ? @tr("Outra pasta") : @tr("Escolher outra pasta"); act => { root.pick-folder(); } } }
+                }
+                ScrollView {
+                    vertical-stretch: 1; min-height: 90px; horizontal-scrollbar-policy: always-off;
+                    VerticalLayout {
+                        alignment: start; spacing: 8px; padding-right: 14px;
+                        for p[i] in root.places: PlaceRow { it: p; selected: root.place == i; act => { root.choose-place(i); } }
+                        if root.places.length == 0: Card { n: { title: root.restoring ? @tr("Nenhum backup encontrado ainda") : @tr("Nenhum disco disponível"), body: @tr("Conecte um pendrive ou HD externo, ou escolha a pasta manualmente."), kind: 0 }; }
+                    }
+                }
+                if !root.restoring: HorizontalLayout {
+                    spacing: root.narrow ? 12px : 20px;
+                    Field { label: root.narrow ? @tr("Senha (8 ou mais)") : @tr("Senha do backup (8 letras ou mais)"); show <=> root.show-pw; value <=> root.pw; }
+                    Field { label: @tr("Digite de novo"); show <=> root.show-pw; value <=> root.pw2; accepted => { if (root.place >= 0 && root.pw-ok) { root.next(); } } }
+                }
+                if root.restoring: Field { label: @tr("Senha ou código de recuperação"); show <=> root.show-pw; value <=> root.pw; accepted => { if (root.place >= 0 && root.pw != "") { root.next(); } } }
+                Body {
+                    font-size: 14px;
+                    text: root.error != "" ? root.error : root.restoring ? @tr("Cada letra conta: maiúscula e minúscula são diferentes na senha.") : root.pw2 != "" && root.pw != root.pw2 ? @tr("As duas senhas estão diferentes.") : @tr("Seus logins vão dentro, por isso o backup é trancado. No fim você recebe um código de recuperação.");
+                    color: root.error != "" || (!root.restoring && root.pw2 != "" && root.pw != root.pw2) ? C.alert-text : C.soft;
+                }
+            }
+
+            if root.page == "trabalho": VerticalLayout {
+                alignment: center; spacing: 10px; vertical-stretch: 1;
+                Title { text: root.work-title; font-size: root.narrow ? 28px : 38px; }
+                if root.work-item != "": Body { text: root.work-item; font-size: 19px; overflow: elide; wrap: no-wrap; color: C.ink; }
+                // Sem a barra de blocos (boot e pendrive), o avanco aparece aqui.
+                if root.blocks.length == 0: bar := Rectangle {
+                    height: 14px; border-radius: 3px; clip: true; background: C.raised;
+                    Rectangle {
+                        x: 0; width: bar.width * root.work-part; clip: true;
+                        animate width { duration: 200ms; }
+                        Image { x: 0; y: 0; width: bar.width; height: bar.height; image-fit: cover; source: @image-url("../assets/patina.png"); }
+                    }
+                }
+                Body { text: round(root.work-part * 100) + "%" + root.work-left; }
+                Body { text: root.boot || root.making ? @tr("Não desligue o PC nem tire o pendrive.") : @tr("Não desligue o PC nem tire o disco do backup."); }
+            }
+
+            if root.page == "pronto" || root.page == "erro": VerticalLayout {
+                spacing: 14px; vertical-stretch: 1;
+                VerticalLayout { spacing: 4px; Title { text: root.done-title; } Body { text: root.done-body; } }
+                if root.code != "": Rectangle {
+                    background: C.panel; border-radius: 4px; vertical-stretch: 0;
+                    VerticalLayout {
+                        padding: root.narrow ? 14px : 20px; spacing: 10px;
+                        Text { text: @tr("Código de recuperação"); font-size: 16px; font-weight: 600; color: C.ink; }
+                        HorizontalLayout {
+                            spacing: 14px;
+                            ci := TextInput {
+                                horizontal-stretch: 1; text: root.narrow ? root.code-two-lines : root.code; read-only: true; single-line: false; wrap: no-wrap; vertical-alignment: center;
+                                font-family: "Consolas"; font-size: root.narrow ? 18px : 23px; color: C.patina-text;
+                                selection-background-color: C.rust; selection-foreground-color: C.ink;
+                                accessible-role: text-input; accessible-label: @tr("Código de recuperação");
+                            }
+                            Btn { text: root.copied ? @tr("Copiado") : @tr("Copiar"); act => { ci.select-all(); ci.copy(); root.copied = true; } }
+                        }
+                        Body { text: @tr("Se esquecer a senha, só ele abre o backup. Tire uma foto ou anote em papel: ele não aparece de novo."); }
+                        Check { text: @tr("Guardei o código fora deste PC"); on <=> root.noted; }
+                    }
+                }
+                Notices { list: root.notices; }
+            }
+        }
+
+        Rectangle {
+            background: C.panel; vertical-stretch: 0;
+            VerticalLayout {
+                padding-left: root.pad; padding-right: root.pad; padding-top: root.low ? 10px : 18px; padding-bottom: root.low ? 12px : 20px; spacing: root.low ? 8px : 12px;
+                if root.blocks.length > 0: HorizontalLayout {
+                    spacing: 12px;
+                    Text { text: root.bar-left; font-family: C.head; font-size: 18px; font-weight: 700; color: C.ink; horizontal-stretch: 1; overflow: elide; }
+                    Text { text: root.bar-right; font-size: 15px; color: C.soft; vertical-alignment: bottom; }
+                }
+                if root.blocks.length > 0: DiskBar { blocks: root.blocks; }
+                HorizontalLayout {
+                    spacing: 12px;
+                    if root.page == "trabalho": Btn { text: @tr("Cancelar"); enabled: root.can-cancel; act => { root.cancel(); } }
+                    if root.page != "trabalho" && root.page != "pronto": Btn { text: @tr("Voltar"); act => { root.back(); } }
+                    if root.page == "pronto" && !root.restoring && !root.boot && !root.making: Btn { text: root.narrow ? @tr("Abrir pasta") : @tr("Abrir a pasta do backup"); act => { root.open-folder(); } }
+                    Rectangle { horizontal-stretch: 1; }
+                    if root.page == "pronto": Btn { primary: true; text: root.boot ? @tr("Reiniciar") : @tr("Concluir"); enabled: root.code == "" || root.noted; act => { root.quit(); } }
+                    if root.page == "escolher" || root.page == "conferir" || root.page == "abrir": Btn {
+                        primary: true; text: @tr("Prosseguir");
+                        enabled: root.page == "abrir" ? root.place >= 0 && root.pw != "" : root.can-go && !root.scanning;
+                        act => { root.next(); }
+                    }
+                    if root.page == "t-iso" || root.page == "t-disco" || root.page == "t-jogos" || root.page == "p-iso" || root.page == "p-disco": Btn {
+                        primary: true; text: @tr("Prosseguir"); enabled: !root.scanning && (root.page == "t-jogos" || root.place >= 0);
+                        act => { root.next(); }
+                    }
+                    if root.page == "t-revisar" || root.page == "p-revisar": Btn { primary: true; text: root.making ? @tr("Apagar e criar") : root.releasing ? @tr("Apagar agora") : root.restoring ? @tr("Voltar agora") : @tr("Trocar agora"); enabled: root.noted; act => { root.next(); } }
+                    if root.page == "destino": Btn { primary: true; text: @tr("Salvar agora"); enabled: root.place >= 0 && root.pw-ok; act => { root.next(); } }
+                    if root.page == "voltar": Btn { primary: true; text: @tr("Trazer de volta"); enabled: root.can-go; act => { root.next(); } }
+                }
+            }
+        }
+    }
+
+    // Idioma: no alto da tela inicial, longe dos botões.
+    property <length> chapa-w: root.width >= 860px ? min(root.width * 0.36, 460px) : 0px;
+    if root.page == "inicio": Languages {
+        x: root.width - root.chapa-w - self.preferred-width - root.pad; y: root.low ? 12px : 24px;
+        english: root.english;
+        pick(en) => { root.set-language(en); }
+    }
+}

@@ -1,0 +1,127 @@
+[workspace]
+members = ["app"]
+
+[package]
+name = "intacto"
+version = "0.1.0"
+edition = "2021"
+description = "Backup escolhido a dedo e restauracao para trocar de Windows sem perder nada"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/SrTermax/intacto"
+
+[dependencies]
+anyhow = "1"
+argon2 = "0.5"
+base64 = "0.22"
+blake3 = "1"
+chacha20poly1305 = "0.10"
+dirs = "6"
+getrandom = "0.3"
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+winreg = "0.55"
+zeroize = "1"
+zstd = "0.13"
+
+[dependencies.windows-sys]
+version = "0.59"
+features = [
+  "Win32_Foundation",
+  "Win32_Globalization",
+  "Win32_Graphics_Gdi",
+  "Win32_Security",
+  "Win32_Security_Credentials",
+  "Win32_Security_Cryptography",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Diagnostics_Debug",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_IO",
+  "Win32_System_SystemInformation",
+  "Win32_System_Threading",
+  "Win32_UI_Shell",
+  "Win32_UI_WindowsAndMessaging",
+]
+
+[dev-dependencies]
+anyhow = "1"
+getrandom = "0.3"
+base64 = "0.22"
+tempfile = "3"
+
+# Entrega (tools/entrega.ps1): so otimiza forte o que pesa no uso. LTO e opt-level 3 em tudo
+# levavam quase 7 minutos sem ganho visivel, porque o tempo do app esta em cripto, zstd e disco.
+[profile.release]
+opt-level = 1
+lto = false
+codegen-units = 16
+incremental = true
+strip = true
+
+[profile.release.package.intacto]
+opt-level = 2
+[profile.release.package.i-slint-core]
+opt-level = 2
+[profile.release.package.i-slint-renderer-software]
+opt-level = 2
+[profile.release.package.aead]
+opt-level = 3
+[profile.release.package.argon2]
+opt-level = 3
+[profile.release.package.blake2]
+opt-level = 3
+[profile.release.package.blake3]
+opt-level = 3
+[profile.release.package.chacha20]
+opt-level = 3
+[profile.release.package.chacha20poly1305]
+opt-level = 3
+[profile.release.package.cipher]
+opt-level = 3
+[profile.release.package.poly1305]
+opt-level = 3
+[profile.release.package.universal-hash]
+opt-level = 3
+[profile.release.package.zstd]
+opt-level = 3
+[profile.release.package.zstd-safe]
+opt-level = 3
+[profile.release.package.zstd-sys]
+opt-level = 3
+
+# Desenvolvimento: so o motor e a criptografia/compressao sao otimizados.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package.intacto]
+opt-level = 2
+[profile.dev.package.aead]
+opt-level = 3
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+[profile.dev.package.blake3]
+opt-level = 3
+[profile.dev.package.chacha20]
+opt-level = 3
+[profile.dev.package.chacha20poly1305]
+opt-level = 3
+[profile.dev.package.cipher]
+opt-level = 3
+[profile.dev.package.poly1305]
+opt-level = 3
+[profile.dev.package.universal-hash]
+opt-level = 3
+[profile.dev.package.zstd]
+opt-level = 3
+[profile.dev.package.zstd-safe]
+opt-level = 3
+[profile.dev.package.zstd-sys]
+opt-level = 3
+[profile.dev.package.serde_json]
+opt-level = 3
+[profile.dev.package.i-slint-core]
+opt-level = 1
+[profile.dev.package.i-slint-renderer-software]
+opt-level = 1
