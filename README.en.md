@@ -24,7 +24,7 @@ Switching Windows always costs you: hours copying folders, signing in to everyth
 <!-- To play the video inline: edit this README on github.com, drag docs/readme/intacto.mp4
      into the text box and replace the block below with the link GitHub generates. -->
 <p align="center">
-  <a href="docs/readme/intacto.mp4"><img src="docs/readme/video-en.jpg" alt="Watch the presentation video (1 min 50 s, English subtitles)" width="80%"></a>
+  <a href="https://srtermax.github.io/intacto/#en"><img src="docs/readme/video-en.jpg" alt="Watch the presentation video (1 min 50 s, English subtitles)" width="80%"></a>
 </p>
 
 ## How it works

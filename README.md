@@ -24,7 +24,7 @@ Trocar de Windows sempre custa caro: horas copiando pasta, entrar em tudo de nov
 <!-- Para o vídeo tocar dentro da página: edite este README no github.com, arraste docs/readme/intacto.mp4
      para a caixa de texto e troque o bloco abaixo pelo link que o GitHub gerar. -->
 <p align="center">
-  <a href="docs/readme/intacto.mp4"><img src="docs/readme/video-pt.jpg" alt="Assista ao vídeo de apresentação (1 min 50 s)" width="80%"></a>
+  <a href="https://srtermax.github.io/intacto/#pt"><img src="docs/readme/video-pt.jpg" alt="Assista ao vídeo de apresentação (1 min 50 s)" width="80%"></a>
 </p>
 
 ## Como funciona

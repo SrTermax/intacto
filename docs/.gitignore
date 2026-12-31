@@ -12,3 +12,7 @@ readme/*
 !readme/video-pt.jpg
 !readme/video-en.jpg
 !readme/intacto.mp4
+# Página do player no GitHub Pages (https://srtermax.github.io/intacto/)
+!index.html
+!.nojekyll
+!readme/poster.jpg
